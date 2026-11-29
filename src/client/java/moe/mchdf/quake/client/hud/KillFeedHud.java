@@ -7,6 +7,7 @@ import java.util.UUID;
 import moe.mchdf.quake.QuakeMod;
 import moe.mchdf.quake.client.QuakeServerConnection;
 import moe.mchdf.quake.client.ui.QuakeTheme;
+import moe.mchdf.quake.network.HitS2CPayload;
 import moe.mchdf.quake.network.KillS2CPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -23,6 +24,7 @@ import net.minecraft.world.entity.player.PlayerSkin;
 
 /**
  * 화면 오른쪽 위 킬로그. 서버가 보낸 처치({@link KillS2CPayload})를 "[얼굴] 쏜 사람 → 맞은 사람 [얼굴]" 한 줄로 그립니다.
+ * 헤드샷이면 화살표 자리에 관통 아이콘({@link #HEADSHOT_ICON})을 헤드샷 빨강으로 그립니다.
  *
  * <p>새 처치는 아래에 붙고 최대 {@link #MAX_ENTRIES}줄까지 쌓입니다. 줄마다 {@link #SHOW_MS} 동안 보인 뒤
  * 흐려지며 사라지므로 오래된 것부터 없어집니다. 내가 처치한 줄은 반투명 흰 배경과 흰 테두리로, 내가 당한 줄은
@@ -40,6 +42,19 @@ public final class KillFeedHud {
 	private static final int LINE_HEIGHT = 14;
 	private static final int LINE_SPACING = 2;
 	private static final String ARROW = "→";
+	/** 헤드샷 아이콘: 총알 구멍에서 사방으로 튀는 관통 모양(9x9). 가운데 픽셀이 (0, 0) */
+	private static final PixelShape HEADSHOT_ICON = parseIcon(
+			"X...X...X",
+			".X.....X.",
+			"...XXX...",
+			"..X...X..",
+			"X.X.X.X.X",
+			"..X...X..",
+			"...XXX...",
+			".X.....X.",
+			"X...X...X");
+	private static final int ICON_SIZE = 9;
+	private static final int ICON_OUTLINE = 0x6E000000;
 	private static final int MY_KILL_BACKGROUND = 0x50FFFFFF;
 	private static final int MY_KILL_BORDER = 0x99FFFFFF;
 
@@ -92,7 +107,9 @@ public final class KillFeedHud {
 								 UUID me, int right, int top, float alpha) {
 		KillS2CPayload.Entry shooter = kill.shooter();
 		KillS2CPayload.Entry target = kill.target();
-		int width = PAD + FACE + GAP + font.width(shooter.name()) + GAP + font.width(ARROW) + GAP
+		boolean headshot = kill.zone() == HitS2CPayload.Zone.HEAD;
+		int middleWidth = headshot ? ICON_SIZE : font.width(ARROW);
+		int width = PAD + FACE + GAP + font.width(shooter.name()) + GAP + middleWidth + GAP
 				+ font.width(target.name()) + GAP + FACE + PAD;
 		int left = right - width;
 		int bottom = top + LINE_HEIGHT;
@@ -111,11 +128,30 @@ public final class KillFeedHud {
 		x += FACE + GAP;
 		graphics.text(font, shooter.name(), x, textY, QuakeTheme.fade(shooter.color(), alpha), true);
 		x += font.width(shooter.name()) + GAP;
-		graphics.text(font, ARROW, x, textY, QuakeTheme.fade(QuakeTheme.TEXT_MUTED, alpha), true);
-		x += font.width(ARROW) + GAP;
+		if (headshot) {
+			HEADSHOT_ICON.draw(graphics, x + ICON_SIZE / 2, top + (LINE_HEIGHT - ICON_SIZE) / 2 + ICON_SIZE / 2,
+					QuakeTheme.fade(HitMarkerHud.HEADSHOT_COLOR, alpha), QuakeTheme.fade(ICON_OUTLINE, alpha));
+		} else {
+			graphics.text(font, ARROW, x, textY, QuakeTheme.fade(QuakeTheme.TEXT_MUTED, alpha), true);
+		}
+		x += middleWidth + GAP;
 		graphics.text(font, target.name(), x, textY, QuakeTheme.fade(target.color(), alpha), true);
 		x += font.width(target.name()) + GAP;
 		PlayerFaceExtractor.extractRenderState(graphics, skin(client, target.id()), x, faceY, FACE, white);
+	}
+
+	/** 문자열 그림('X'가 칠할 픽셀)을 가운데가 (0, 0)인 {@link PixelShape}로 바꿉니다. */
+	private static PixelShape parseIcon(String... rows) {
+		PixelShape shape = new PixelShape();
+		int half = rows.length / 2;
+		for (int y = 0; y < rows.length; y++) {
+			for (int x = 0; x < rows[y].length(); x++) {
+				if (rows[y].charAt(x) == 'X') {
+					shape.add(x - half, y - half);
+				}
+			}
+		}
+		return shape;
 	}
 
 	private static PlayerSkin skin(Minecraft client, UUID id) {
