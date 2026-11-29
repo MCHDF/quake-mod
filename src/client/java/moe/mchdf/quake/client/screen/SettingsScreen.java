@@ -29,7 +29,7 @@ import net.minecraft.network.chat.Component;
  * (서버가 {@link OpenSettingsS2CPayload}를 보냄). 닫기: ESC 또는 같은 단축키.
  *
  * <p>항목은 지금 동작하는 설정만 둡니다. 다른 사람 빔·감도·효과음처럼 기능이 생기는 항목은 그때 줄을 추가합니다.
- * 위쪽 모드 설정(조준점 등)은 바꾸는 즉시 {@link QuakeSettings}에, 구분선 아래 사이드바·자동 다시 참여는
+ * 위쪽 모드 설정(조준점 등)은 바꾸는 즉시 {@link QuakeSettings}에, 구분선 아래 사이드바·자동 다시 참여·레일건 손은
  * 바닐라 사용자와 같이 서버 DB에 저장됩니다({@link ServerSettings}). 효과음은 「효과음 설정」 버튼으로 여는
  * 분류 화면({@link SoundSettingsScreen})에 따로 둡니다.
  */
@@ -46,7 +46,7 @@ public class SettingsScreen extends Screen {
 	private static final int BUTTON_GAP = 4;
 	/** 모드(이 컴퓨터)에 저장하는 줄 수. 그 아래 줄은 서버에 저장합니다. */
 	private static final int CLIENT_ROWS = 4;
-	private static final int ROWS = 6;
+	private static final int ROWS = 7;
 
 	/** 가운데 미리보기: 쿨다운 1.8초가 차오른 뒤 잠깐 쉬기를 반복합니다. */
 	private static final long COOLDOWN_LOOP_MS = 2600;
@@ -121,6 +121,7 @@ public class SettingsScreen extends Screen {
 		cycle(4, toggleSidebar, toggleSidebar);
 		Runnable toggleRejoin = () -> ServerSettings.toggle(ServerSettings.AUTO_REJOIN);
 		cycle(5, toggleRejoin, toggleRejoin);
+		cycle(6, ServerSettings::toggleHand, ServerSettings::toggleHand);
 
 		int buttonY = rowTop(ROWS) + 6;
 		addRenderableWidget(new PopupButton(panelLeft() + PAD, buttonY, PANEL_WIDTH - PAD * 2, QuakeTheme.BUTTON_HEIGHT,
@@ -183,11 +184,12 @@ public class SettingsScreen extends Screen {
 				.append(" 열기 · ESC 닫기");
 		graphics.text(font, hint, right - PAD - font.width(hint), titleY, QuakeTheme.TEXT_MUTED, false);
 
-		String[] labels = {"조준점", "조준점 색", "적중 표시", "쿨다운 표시", "사이드바", "자동 다시 참여"};
+		String[] labels = {"조준점", "조준점 색", "적중 표시", "쿨다운 표시", "사이드바", "자동 다시 참여", "레일건 손"};
 		String[] values = {settings.crosshairShape().label(), null, hitMarkerLabel(),
 				settings.cooldownRing() ? "조준점 링" : "끄기",
 				onOff(ServerSettings.bool(ServerSettings.SIDEBAR)),
-				onOff(ServerSettings.bool(ServerSettings.AUTO_REJOIN))};
+				onOff(ServerSettings.bool(ServerSettings.AUTO_REJOIN)),
+				ServerSettings.handLabel() == null ? "…" : ServerSettings.handLabel()};
 		// 모드 설정과 서버에 저장하는 설정 사이 구분선
 		int dividerY = rowTop(CLIENT_ROWS) - 1;
 		graphics.fill(left + PAD, dividerY, right - PAD, dividerY + 1, QuakeTheme.PANEL_BORDER);
