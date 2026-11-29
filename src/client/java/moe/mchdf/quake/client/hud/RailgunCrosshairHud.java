@@ -67,8 +67,9 @@ public final class RailgunCrosshairHud {
 			return;
 		}
 		LocalPlayer player = client.player;
+		ItemStack railgun = player == null ? ItemStack.EMPTY : heldRailgun(player);
 		if (player == null || !QuakeServerConnection.isActive() || !client.options.getCameraType().isFirstPerson()
-				|| !isRailgun(player.getMainHandItem())) {
+				|| railgun.isEmpty()) {
 			wasCoolingDown = false;
 			vanilla.extractRenderState(graphics, deltaTracker);
 			return;
@@ -79,10 +80,21 @@ public final class RailgunCrosshairHud {
 		int color = settings.crosshairColor().argb();
 		shape(settings.crosshairShape()).draw(graphics, cx, cy, color, OUTLINE);
 		if (settings.cooldownRing()) {
-			float cooldown = player.getCooldowns().getCooldownPercent(player.getMainHandItem(),
+			float cooldown = player.getCooldowns().getCooldownPercent(railgun,
 					deltaTracker.getGameTimeDeltaPartialTick(false));
 			drawCooldownRing(graphics, cx, cy, cooldown, color);
 		}
+	}
+
+	/**
+	 * 들고 있는 레일건. 레일건 손 설정이 왼손이면 서버가 보조 손에 쥐여 주므로 두 손을 모두 봅니다.
+	 * 들고 있지 않으면 빈 스택입니다.
+	 */
+	private static ItemStack heldRailgun(LocalPlayer player) {
+		if (isRailgun(player.getMainHandItem())) {
+			return player.getMainHandItem();
+		}
+		return isRailgun(player.getOffhandItem()) ? player.getOffhandItem() : ItemStack.EMPTY;
 	}
 
 	/** 화면 가운데(바닐라 조준점 중심) 픽셀 */

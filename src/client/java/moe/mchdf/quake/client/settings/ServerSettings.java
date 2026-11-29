@@ -17,6 +17,8 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 public final class ServerSettings {
 	public static final String SIDEBAR = "sidebar";
 	public static final String AUTO_REJOIN = "auto_rejoin";
+	/** 게임 중 레일건을 쥘 손: "right" 또는 "left" */
+	public static final String HAND = "hand";
 
 	/** 효과음 종류. 화면에 이 순서로 보여 줍니다. */
 	public enum SoundType {
@@ -83,6 +85,20 @@ public final class ServerSettings {
 		}
 		int size = SOUND_LEVELS.size();
 		send(type.key(), SOUND_LEVELS.get((index + (forward ? 1 : size - 1)) % size));
+	}
+
+	/** 레일건 손 글자. 서버 값을 아직 받지 못했으면 {@code null} */
+	public static String handLabel() {
+		String hand = values.get(HAND);
+		return hand == null ? null : "left".equals(hand) ? "왼손" : "오른손";
+	}
+
+	/** 레일건 손을 반대로 바꿔 서버에 보낸다. 게임 중이면 서버가 바로 바꿔 쥐여 준다. */
+	public static void toggleHand() {
+		String hand = values.get(HAND);
+		if (hand != null) {
+			send(HAND, "left".equals(hand) ? "right" : "left");
+		}
 	}
 
 	/** 켜기/끄기 항목을 반대로 바꿔 서버에 보낸다. 값을 아직 받지 못했으면 아무것도 하지 않는다. */
