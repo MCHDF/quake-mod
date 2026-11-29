@@ -4,6 +4,7 @@ import moe.mchdf.quake.client.hud.HitMarkerHud;
 import moe.mchdf.quake.client.hud.KillFeedHud;
 import moe.mchdf.quake.client.hud.RailgunCrosshairHud;
 import moe.mchdf.quake.client.hud.SidebarHud;
+import moe.mchdf.quake.client.hud.VitalsHud;
 import moe.mchdf.quake.client.screen.SettingsScreen;
 import moe.mchdf.quake.client.settings.ServerSettings;
 import net.fabricmc.api.ClientModInitializer;
@@ -18,6 +19,7 @@ public class QuakeModClient implements ClientModInitializer {
 		RailgunCrosshairHud.register();
 		HitMarkerHud.register();
 		KillFeedHud.register();
+		VitalsHud.register();
 		SettingsScreen.register();
 		ServerSettings.register();
 	}
