@@ -90,7 +90,7 @@ public class SoundSettingsScreen extends Screen {
 
 		int titleY = top + PAD + 2;
 		graphics.text(font, title.copy().withStyle(ChatFormatting.BOLD), left + PAD, titleY, QuakeTheme.TEXT, false);
-		String hint = "바꾸면 소리로 들려줌";
+		String hint = "ESC 닫기";
 		graphics.text(font, hint, right - PAD - font.width(hint), titleY, QuakeTheme.TEXT_MUTED, false);
 
 		for (int row = 0; row < TYPES.length; row++) {
