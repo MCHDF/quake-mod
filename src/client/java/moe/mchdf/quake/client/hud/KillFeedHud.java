@@ -25,8 +25,8 @@ import net.minecraft.world.entity.player.PlayerSkin;
  * 화면 오른쪽 위 킬로그. 서버가 보낸 처치({@link KillS2CPayload})를 "[얼굴] 쏜 사람 → 맞은 사람 [얼굴]" 한 줄로 그립니다.
  *
  * <p>새 처치는 아래에 붙고 최대 {@link #MAX_ENTRIES}줄까지 쌓입니다. 줄마다 {@link #SHOW_MS} 동안 보인 뒤
- * 흐려지며 사라지므로 오래된 것부터 없어집니다. 내가 처치한 줄은 흰 배경으로, 내가 당한 줄은 강조색 테두리로
- * 표시합니다. 흰 배경에서는 팀 색을 어둡게 하고 글자 그림자를 빼서 잘 읽히게 합니다.
+ * 흐려지며 사라지므로 오래된 것부터 없어집니다. 내가 처치한 줄은 반투명 흰 배경과 흰 테두리로, 내가 당한 줄은
+ * 강조색 테두리로 표시합니다. 흰 배경이 반투명이라 팀 색 글자를 그대로 써도 잘 읽힙니다.
  * 얼굴은 탭 목록의 스킨을 쓰고, 목록에 없으면 기본 스킨을 씁니다.
  */
 public final class KillFeedHud {
@@ -40,10 +40,8 @@ public final class KillFeedHud {
 	private static final int LINE_HEIGHT = 14;
 	private static final int LINE_SPACING = 2;
 	private static final String ARROW = "→";
-	private static final int MY_KILL_BACKGROUND = 0xE6FFFFFF;
-	private static final int MY_KILL_ARROW = 0xFF5A6070;
-	/** 흰 배경에서 팀 색에 곱하는 밝기 */
-	private static final float MY_KILL_DARKEN = 0.6f;
+	private static final int MY_KILL_BACKGROUND = 0x50FFFFFF;
+	private static final int MY_KILL_BORDER = 0x99FFFFFF;
 
 	private record Kill(KillS2CPayload payload, long shownAt) {
 	}
@@ -102,14 +100,8 @@ public final class KillFeedHud {
 		boolean myDeath = target.id().equals(me);
 		graphics.fill(left, top, right, bottom,
 				QuakeTheme.fade(myKill ? MY_KILL_BACKGROUND : QuakeTheme.HUD_BACKGROUND, alpha));
-		if (!myKill) {
-			graphics.outline(left, top, width, LINE_HEIGHT,
-					QuakeTheme.fade(myDeath ? QuakeTheme.ACCENT : QuakeTheme.HUD_BORDER, alpha));
-		}
-		int shooterColor = myKill ? darken(shooter.color()) : shooter.color();
-		int targetColor = myKill ? darken(target.color()) : target.color();
-		int arrowColor = myKill ? MY_KILL_ARROW : QuakeTheme.TEXT_MUTED;
-		boolean shadow = !myKill;
+		int border = myKill ? MY_KILL_BORDER : myDeath ? QuakeTheme.ACCENT : QuakeTheme.HUD_BORDER;
+		graphics.outline(left, top, width, LINE_HEIGHT, QuakeTheme.fade(border, alpha));
 
 		int faceY = top + (LINE_HEIGHT - FACE) / 2;
 		int textY = top + (LINE_HEIGHT - font.lineHeight) / 2 + 1;
@@ -117,20 +109,13 @@ public final class KillFeedHud {
 		int x = left + PAD;
 		PlayerFaceExtractor.extractRenderState(graphics, skin(client, shooter.id()), x, faceY, FACE, white);
 		x += FACE + GAP;
-		graphics.text(font, shooter.name(), x, textY, QuakeTheme.fade(shooterColor, alpha), shadow);
+		graphics.text(font, shooter.name(), x, textY, QuakeTheme.fade(shooter.color(), alpha), true);
 		x += font.width(shooter.name()) + GAP;
-		graphics.text(font, ARROW, x, textY, QuakeTheme.fade(arrowColor, alpha), shadow);
+		graphics.text(font, ARROW, x, textY, QuakeTheme.fade(QuakeTheme.TEXT_MUTED, alpha), true);
 		x += font.width(ARROW) + GAP;
-		graphics.text(font, target.name(), x, textY, QuakeTheme.fade(targetColor, alpha), shadow);
+		graphics.text(font, target.name(), x, textY, QuakeTheme.fade(target.color(), alpha), true);
 		x += font.width(target.name()) + GAP;
 		PlayerFaceExtractor.extractRenderState(graphics, skin(client, target.id()), x, faceY, FACE, white);
-	}
-
-	private static int darken(int argb) {
-		int r = Math.round(((argb >> 16) & 0xFF) * MY_KILL_DARKEN);
-		int g = Math.round(((argb >> 8) & 0xFF) * MY_KILL_DARKEN);
-		int b = Math.round((argb & 0xFF) * MY_KILL_DARKEN);
-		return (argb & 0xFF000000) | (r << 16) | (g << 8) | b;
 	}
 
 	private static PlayerSkin skin(Minecraft client, UUID id) {
