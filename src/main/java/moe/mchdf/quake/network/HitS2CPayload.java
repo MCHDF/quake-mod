@@ -21,10 +21,15 @@ public record HitS2CPayload(Zone zone) implements CustomPacketPayload {
 	private static final int ZONE_BODY = 0;
 	private static final int ZONE_HEAD = 1;
 
+	/** 맞은 부위 1바이트. 처치 채널({@link KillS2CPayload})도 같은 번호를 씁니다. */
+	public static final StreamCodec<ByteBuf, Zone> ZONE_CODEC = StreamCodec.of(
+			(buf, zone) -> buf.writeByte(zone == Zone.HEAD ? ZONE_HEAD : ZONE_BODY),
+			HitS2CPayload::readZone);
+
 	public static final Type<HitS2CPayload> TYPE = new Type<>(QuakeProtocol.HIT);
-	public static final StreamCodec<ByteBuf, HitS2CPayload> CODEC = StreamCodec.of(
-			(buf, payload) -> buf.writeByte(payload.zone() == Zone.HEAD ? ZONE_HEAD : ZONE_BODY),
-			buf -> new HitS2CPayload(readZone(buf)));
+	public static final StreamCodec<ByteBuf, HitS2CPayload> CODEC = StreamCodec.composite(
+			ZONE_CODEC, HitS2CPayload::zone,
+			HitS2CPayload::new);
 
 	private static Zone readZone(ByteBuf buf) {
 		int zone = buf.readByte();
