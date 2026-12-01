@@ -154,7 +154,8 @@ public final class KillFeedHud {
 		return shape;
 	}
 
-	private static PlayerSkin skin(Minecraft client, UUID id) {
+	/** 탭 목록에 있는 스킨, 없으면 기본 스킨. 킬캠 카드({@link KillCamHud})도 씁니다. */
+	static PlayerSkin skin(Minecraft client, UUID id) {
 		PlayerInfo info = client.getConnection() == null ? null : client.getConnection().getPlayerInfo(id);
 		return info != null ? info.getSkin() : DefaultPlayerSkin.get(id);
 	}

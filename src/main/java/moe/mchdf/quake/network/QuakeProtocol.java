@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
  */
 public final class QuakeProtocol {
 	/** 패킷 형식이 바뀌면 올립니다. 서버와 다르면 모드를 활성화하지 않습니다. */
-	public static final int VERSION = 6;
+	public static final int VERSION = 7;
 
 	/** 핸드셰이크 채널. 클라 → 서버(모드 버전), 서버 → 클라(서버 버전, 수락 여부) 모두 이 채널을 씁니다. */
 	public static final Identifier HANDSHAKE = QuakeMod.id("handshake");
@@ -31,6 +31,9 @@ public final class QuakeProtocol {
 
 	/** 처치 채널. 서버 → 클라(게임 참가자): 쏜 사람과 맞은 사람. 오른쪽 위 킬로그에 그립니다. */
 	public static final Identifier KILL = QuakeMod.id("kill");
+
+	/** 킬캠 채널. 서버 → 클라(처치당한 사람): 처치한 사람과 거리·킬·데스 수. 핫바 위 킬캠 카드에 그립니다. */
+	public static final Identifier KILL_CAM = QuakeMod.id("kill_cam");
 
 	private QuakeProtocol() {
 	}
