@@ -1,6 +1,7 @@
 package moe.mchdf.quake.client;
 
 import moe.mchdf.quake.client.hud.HitMarkerHud;
+import moe.mchdf.quake.client.hud.KillCamHud;
 import moe.mchdf.quake.client.hud.KillFeedHud;
 import moe.mchdf.quake.client.hud.RailgunCrosshairHud;
 import moe.mchdf.quake.client.hud.SidebarHud;
@@ -19,6 +20,7 @@ public class QuakeModClient implements ClientModInitializer {
 		RailgunCrosshairHud.register();
 		HitMarkerHud.register();
 		KillFeedHud.register();
+		KillCamHud.register();
 		VitalsHud.register();
 		SettingsScreen.register();
 		ServerSettings.register();
