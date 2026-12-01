@@ -28,8 +28,6 @@ public final class KillCamHud {
 	/** 핫바(높이 22) 위로 띄우는 간격 */
 	private static final int HOTBAR_HEIGHT = 22;
 	private static final int ABOVE_HOTBAR = 3;
-	/** 관전 모드로 바뀌는 패킷보다 카드가 먼저 와도 지우지 않도록 기다리는 시간 */
-	private static final long SPECTATOR_GRACE_MS = 500;
 	private static final long FADE_MS = 200;
 	private static final String WEAPON = "레일건";
 	private static final String SEPARATOR = "  |  ";
@@ -62,8 +60,8 @@ public final class KillCamHud {
 		}
 		Minecraft client = Minecraft.getInstance();
 		long age = System.currentTimeMillis() - current.shownAt();
-		boolean respawned = client.player == null
-				|| (!client.player.isSpectator() && age > SPECTATOR_GRACE_MS);
+		// 서버는 관전 모드로 바꾼 뒤에 카드를 보내므로, 카드가 보일 때 관전 모드가 아니면 킬캠이 끝난 것이다.
+		boolean respawned = client.player == null || !client.player.isSpectator();
 		if (age >= current.durationMs() || respawned) {
 			card = null;
 			return;
